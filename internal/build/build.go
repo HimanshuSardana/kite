@@ -151,6 +151,12 @@ func Build(opts BuildOptions) error {
 		log.Printf("Error rendering tag pages: %v", err)
 	}
 
+	if n, err := InjectCodeCopy(opts.OutputDir); err != nil {
+		log.Printf("Error injecting code copy buttons: %v", err)
+	} else if n > 0 {
+		fmt.Printf("Code copy buttons added to %d pages\n", n)
+	}
+
 	siteURL := "https://your-site.com"
 	if cfg != nil && cfg.SiteURL != "" {
 		siteURL = cfg.SiteURL
