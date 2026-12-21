@@ -76,6 +76,19 @@ Anything in `static/` is copied as-is to `output/` on every build
 `draft: true` in frontmatter hides a post from normal builds.
 `kite build --drafts` / `kite serve --drafts` includes it for preview.
 
+### Audio Snippets
+
+Fence a clip URL with `audio`:
+
+````md
+```audio
+/audio/clip.mp3
+```
+````
+
+Place the file in `static/` so it is copied to `output/`. The block renders as
+a native `<audio controls>` element; themes can style or enhance it.
+
 ### Feeds & Sitemap
 
 Every build regenerates `feed.xml` and `sitemap.xml`, and adds an RSS

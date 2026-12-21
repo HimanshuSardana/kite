@@ -45,6 +45,18 @@ never leak into production from an earlier preview.
 
 Standard Markdown, rendered with gomarkdown: headings, lists, quotes, tables, fenced code blocks with language hints, links and images.
 
+## Audio snippets
+
+Fence a clip URL with `audio`:
+
+````md
+```audio
+/audio/clip.mp3
+```
+````
+
+Put the file in `static/` so it is copied to `output/`. The block renders as a native `<audio controls>` element; themes can style or enhance it.
+
 Headings automatically build the page's table of contents — themes receive it as structured data and can render a sidebar, a dropdown, or nothing at all.
 
 ## Home page + RSS

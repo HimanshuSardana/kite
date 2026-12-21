@@ -64,6 +64,7 @@ func ParseMarkdown(path string) (*ParsedPage, error) {
 
 	output := markdown.Render(doc, renderer)
 	output = RenderCallouts(output)
+	output = RenderAudio(output)
 
 	words := len(strings.Fields(string(rest)))
 
