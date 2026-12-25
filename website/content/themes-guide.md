@@ -30,7 +30,7 @@ Receives the site config plus the post list:
 </ul>
 ```
 
-Available fields: `SiteTitle`, `AuthorName`, `AuthorRole`, `AuthorBio`, `Year`, and `Posts` (each with `Title`, `Slug`, `Date`, `Tags`).
+Available fields: `SiteTitle`, `AuthorName`, `AuthorRole`, `AuthorBio`, `Year`, and `Posts` (each with `Title`, `Slug`, `Date`, `DateTime`, `Tags`).
 
 Template helper: `{{ . | tagSlug }}` slugifies a tag for its index URL
 (`My Tag` → `my-tag`), matching the generated `/tag/<slug>/` pages.
@@ -51,7 +51,9 @@ Receives the rendered post:
 {{ .Content }}
 ```
 
-Fields: `Title`, `Content` (already-rendered HTML), `TOC` (heading `Text` + `ID` pairs), `Year`.
+Fields: `Title`, `SiteTitle`, `AuthorName`, `Content` (already-rendered HTML), `TOC` (heading `Text` + `ID` pairs), `ReadingTime`, `Year`, `Date` (raw frontmatter), `DateTime` (RFC3339), and `Tags`.
+
+Use `{{ if .DateTime }}<time datetime="{{ .DateTime }}">{{ slice .DateTime 0 10 }}</time>{{ end }}` to render a machine-readable date, and `{{ range .Tags }}<a href="/tag/{{ tagSlug . }}/">{{ . }}</a>{{ end }}` for tag links.
 
 ## Styling
 

@@ -121,6 +121,9 @@ func Build(opts BuildOptions) error {
 			TOC:         parsed.TOC,
 			Year:        time.Now().Year(),
 			ReadingTime: parsed.ReadingTime,
+			Date:        rawDate,
+			DateTime:    dateTime,
+			Tags:        parsed.Frontmatter.Tags,
 		}
 		if cfg != nil {
 			page.SiteTitle = cfg.SiteTitle
