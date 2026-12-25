@@ -19,6 +19,9 @@ type Page struct {
 	TOC         []TOCItem
 	Year        int
 	ReadingTime int
+	Date        string
+	DateTime    string
+	Tags        []string
 }
 
 type HomePageData struct {
