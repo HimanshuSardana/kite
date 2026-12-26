@@ -10,7 +10,7 @@ Tired of bloated frameworks eating 100MBs of RAM on a small VPS, I wanted the sm
 
 ## The philosophy
 
-- **One binary.** `go install` and you're done. No Node, no bundler, no lockfile.
+- **One binary.** `curl -fsSL https://kite.himanshu.co/install.sh | bash` (or `go install`) and you're done. No Node, no bundler, no lockfile.
 - **Millisecond builds.** A handful of Markdown files compile before your finger leaves the Enter key.
 - **Themes are just HTML.** Two files, Go template syntax you already know, inline CSS. Nothing to learn, nothing to eject from.
 - **Batteries that matter.** Live-reload dev server, RSS feed generation, table of contents data — built in, not plugins.

@@ -8,13 +8,19 @@ Get from zero to a live site in about a minute.
 
 ## Install
 
-You need Go 1.25 or newer, then:
+On macOS or Linux:
+
+```sh
+curl -fsSL https://kite.himanshu.co/install.sh | bash
+```
+
+That downloads the latest release binary (checksum-verified) and drops a single `kite` binary in `/usr/local/bin` or `~/.local/bin`. Prefer Go 1.25+ or on Windows:
 
 ```sh
 go install github.com/HimanshuSardana/kite@latest
 ```
 
-That drops a single `kite` binary on your `PATH`. No runtime dependencies, no Node, nothing else.
+No runtime dependencies, no Node, nothing else.
 
 ## Scaffold a site
 

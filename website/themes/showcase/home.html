@@ -144,7 +144,7 @@ View on GitHub</a>
 <div class="sec-label">Features</div>
 <ul class="feat-list">
 <li><b>Blazing builds</b>: pages compile in single-digit milliseconds — the whole site before your finger leaves Enter</li>
-<li><b>Zero dependencies</b>: one <code>go install</code>, no Node, no bundler, no lockfile</li>
+<li><b>Zero dependencies</b>: one <code>curl</code> command, no Node, no bundler, no lockfile</li>
 <li><b>Plain-HTML themes</b>: two template files in standard Go <code>html/template</code> — <a href="themes-guide/">nothing new to learn</a></li>
 <li><b>Live reload</b>: <code>kite serve</code> watches content, themes and config and refreshes your browser — <a href="cli-reference/">see the CLI</a></li>
 <li><b>RSS included</b>: <code>feed.xml</code> regenerates on every build, zero plugins</li>
@@ -155,14 +155,14 @@ View on GitHub</a>
 
 <div class="sec-label" id="docs">Docs</div>
 <ul class="feat-list">
-<li><b>Install &amp; build</b>: <code>go install github.com/HimanshuSardana/kite@latest</code>, then <code>kite init</code>, <code>kite build</code>, <code>kite serve</code> — <a href="quickstart/">full quickstart</a></li>
+<li><b>Install &amp; build</b>: <code>curl -fsSL https://kite.himanshu.co/install.sh | bash</code>, then <code>kite init</code>, <code>kite build</code>, <code>kite serve</code> — <a href="quickstart/">full quickstart</a></li>
 {{ range .Posts }}
 <li data-cmd-item data-title="{{ .Title }}" data-tags="{{ range .Tags }}{{ . }} {{ end }}" data-href="{{ .Slug }}/"><b>{{ .Title }}</b>{{ range .Tags }} · {{ . }}{{ end }} — <a href="{{ .Slug }}/">read</a></li>
 {{ end }}
 </ul>
 
 <div class="cmd-box"><span class="c"># install</span>
-<span class="p">$</span> go install github.com/HimanshuSardana/kite@latest
+<span class="p">$</span> curl -fsSL https://kite.himanshu.co/install.sh | bash
 <span class="c"># scaffold + write</span>
 <span class="p">$</span> kite init && hx content/hello.md
 <span class="c"># build + preview → http://localhost:8000</span>
@@ -188,7 +188,7 @@ View on GitHub</a>
 
 <div class="sec-label" id="faq">FAQ</div>
 <div class="faq">
-<div class="qa"><p class="q">Is kite free?</p><p>Yes — free and open source. Grab it with <code>go install</code> (needs Go 1.25+). The output is plain static HTML, hostable anywhere.</p></div>
+<div class="qa"><p class="q">Is kite free?</p><p>Yes — free and open source. Grab it with <code>curl -fsSL https://kite.himanshu.co/install.sh | bash</code> (or <code>go install</code> with Go 1.25+). The output is plain static HTML, hostable anywhere.</p></div>
 <div class="qa"><p class="q">Why another static site generator?</p><p>Hugo is powerful but brings its own templating world; JS frameworks burn 100MB of RAM to render Markdown. Kite is the smallest tool that does the job — <a href="why-kite/">full story here</a>.</p></div>
 <div class="qa"><p class="q">Can I bring my own theme?</p><p>Yes — <code>home.html</code> + <code>layout.html</code> in standard Go template syntax. This page is a custom theme — <a href="themes-guide/">guide here</a>.</p></div>
 <div class="qa"><p class="q">Does it do RSS? Drafts? Taxonomies?</p><p>RSS yes, every build. Drafts yes — <code>draft: true</code> hides a post until you build with <code>--drafts</code>. Taxonomies: not yet — if you need those today, Hugo is the honest recommendation.</p></div>

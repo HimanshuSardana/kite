@@ -15,6 +15,14 @@ Docs and landing page live at **https://kite.himanshu.co** — source in [`websi
 
 ## Installation
 
+macOS and Linux:
+
+```bash
+curl -fsSL https://kite.himanshu.co/install.sh | bash
+```
+
+The script downloads the latest release binary, verifies its checksum, and installs `kite` to `/usr/local/bin` (or `~/.local/bin` if needed). On Windows, or if you prefer building with Go 1.25+:
+
 ```bash
 go install github.com/HimanshuSardana/kite@latest
 ```
