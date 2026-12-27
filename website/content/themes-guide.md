@@ -51,7 +51,7 @@ Receives the rendered post:
 {{ .Content }}
 ```
 
-Fields: `Title`, `SiteTitle`, `AuthorName`, `Content` (already-rendered HTML), `TOC` (heading `Text` + `ID` pairs), `ReadingTime`, `Year`, `Date` (raw frontmatter), `DateTime` (RFC3339), and `Tags`.
+Fields: `Title`, `SiteTitle`, `AuthorName`, `Content` (already-rendered HTML), `TOC` (heading `Text` + `ID` pairs), `ReadingTime`, `Year`, `Date` (raw frontmatter), `DateTime` (RFC3339), `Tags`, `Topics`, and for posts inside a site page (`<page>/content/`), `Page` and `PageTitle`.
 
 Use `{{ if .DateTime }}<time datetime="{{ .DateTime }}">{{ slice .DateTime 0 10 }}</time>{{ end }}` to render a machine-readable date, and `{{ range .Tags }}<a href="/tag/{{ tagSlug . }}/">{{ . }}</a>{{ end }}` for tag links.
 

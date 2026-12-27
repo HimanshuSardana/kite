@@ -133,6 +133,8 @@ func renderPagePosts(opts BuildOptions, pg content.SitePage, layoutTmpl *templat
 			DateTime:    dateTime,
 			Tags:        parsed.Frontmatter.Tags,
 			Topics:      parsed.Frontmatter.Topics,
+			Page:        pg.Name,
+			PageTitle:   content.TitleFromSlug(pg.Name),
 		}
 		if cfg != nil {
 			page.SiteTitle = cfg.SiteTitle
