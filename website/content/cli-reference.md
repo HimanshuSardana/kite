@@ -12,6 +12,7 @@ Everything kite does, in one place.
 |---|---|
 | `kite init` | Interactively scaffold a new site (content, themes, config, sample post) |
 | `kite new hello.md` | Create a post with stamped frontmatter (`--draft` starts it as a draft) |
+| `kite new-page fieldnotes` | Create a page directory (`index.html` + `content/`) whose posts render under `/<page>/` |
 | `kite build` | Build with the `defaultTheme` from `config.yaml` |
 | `kite build <theme>` | Build with a specific theme, e.g. `kite build gruvbox` |
 | `kite serve` | Build + serve `output/` at `http://localhost:8000` with live reload |
@@ -42,6 +43,8 @@ output/
   index.html        # home page
   feed.xml          # RSS, regenerated every build
   <slug>/index.html
+  <page>/index.html          # rendered from <page>/index.html
+  <page>/<slug>/index.html   # posts from <page>/content/
 ```
 
 Point any static file server at `output/` and you're live.

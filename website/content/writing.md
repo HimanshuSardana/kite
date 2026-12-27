@@ -28,6 +28,30 @@ Every build generates `/tag/<slug>/` indexes (plus a `/tag/` directory)
 from your tags — `Go` and `go` share one page, `My Tag` becomes `my-tag`.
 Tag pages are included in `sitemap.xml` automatically.
 
+## Pages
+
+A page is a separate section with its own post list:
+
+```sh
+kite new-page fieldnotes
+```
+
+That creates `fieldnotes/index.html` and `fieldnotes/content/`. Add `.md`
+posts to `fieldnotes/content/`; each renders at `/fieldnotes/<slug>/` and
+the page's `index.html` renders to `/fieldnotes/index.html` with the posts
+available as `.Posts` (newest first, with `Title`, `Slug`, `Date`,
+`DateTime`, `Tags`):
+
+```html
+{{ range .Posts }}
+<a href="/{{ .Slug }}/">{{ .Title }}</a>
+{{ end }}
+```
+
+The template also gets `.Name`, `.Title`, `.SiteTitle`, `.AuthorName`,
+`.AuthorRole`, `.AuthorBio` and `.Year`. Page posts join the home page,
+feeds, tags, sitemap and OG cards automatically.
+
 ## Drafts
 
 Add `draft: true` to a post's frontmatter to hide it from `kite build`

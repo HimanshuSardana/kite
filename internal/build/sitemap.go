@@ -13,11 +13,22 @@ import (
 // GenerateSitemap writes sitemap.xml (home + one entry per post) into
 // outputDir. It mirrors the GenerateRSS post loop, so no new config needed.
 func GenerateSitemap(outputDir, siteURL string, posts []content.PostSummary, tagSlugs []string) error {
+	return GenerateSitemapWithPages(outputDir, siteURL, posts, tagSlugs, nil)
+}
+
+// GenerateSitemapWithPages is GenerateSitemap plus one entry per site page
+// index (e.g. /fieldnotes/). Page posts are already present in posts.
+func GenerateSitemapWithPages(outputDir, siteURL string, posts []content.PostSummary, tagSlugs, pageNames []string) error {
 	today := time.Now().Format("2006-01-02")
 
 	s := `<?xml version="1.0" encoding="UTF-8"?>` + "\n" +
 		`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` + "\n" +
 		`  <url><loc>` + escapeXML(siteURL) + `/</loc><lastmod>` + today + `</lastmod></url>` + "\n"
+
+	for _, name := range pageNames {
+		s += `  <url><loc>` + escapeXML(siteURL) + `/` + escapeXML(name) +
+			`/</loc><lastmod>` + today + `</lastmod></url>` + "\n"
+	}
 
 	for _, post := range posts {
 		lastmod := today

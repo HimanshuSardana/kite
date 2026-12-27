@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"path/filepath"
 	"strings"
+	"unicode"
 )
 
 type Frontmatter struct {
@@ -91,4 +92,23 @@ func GetOutputPath(contentDir, contentPath, outputDir string) (string, error) {
 	trimmed := strings.TrimSuffix(relPath, ".md")
 	outputFilePath := filepath.Join(outputDir, trimmed, "index.html")
 	return outputFilePath, nil
+}
+
+// TitleFromSlug turns a slug or directory name ("field-notes", "hello_world")
+// into a human title ("Field Notes", "Hello World").
+func TitleFromSlug(slug string) string {
+	words := strings.FieldsFunc(slug, func(r rune) bool {
+		return r == '-' || r == '_' || r == ' '
+	})
+	for i, w := range words {
+		runes := []rune(w)
+		if len(runes) > 0 {
+			runes[0] = unicode.ToUpper(runes[0])
+			words[i] = string(runes)
+		}
+	}
+	if len(words) == 0 {
+		return "Untitled"
+	}
+	return strings.Join(words, " ")
 }

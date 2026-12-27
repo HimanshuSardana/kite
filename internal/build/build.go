@@ -158,6 +158,15 @@ func Build(opts BuildOptions) error {
 		fmt.Printf("Skipped %d draft(s) (build with --drafts to include)\n", skippedDrafts)
 	}
 
+	pageSummaries, pageNames, err := renderPages(opts, themePath, cfg)
+	if err != nil {
+		log.Printf("Error rendering pages: %v", err)
+	}
+	if len(pageNames) > 0 {
+		fmt.Printf("Pages rendered: %d\n", len(pageNames))
+	}
+	summaries = append(summaries, pageSummaries...)
+
 	// Cards are built before RenderHomePage rewrites summary dates in place.
 	if n, err := GenerateOGImages(opts.OutputDir, ogTemplate, siteURL, ogAuthor, ogSiteTitle, summaries); err != nil {
 		log.Printf("Error generating OG images: %v", err)
@@ -186,7 +195,7 @@ func Build(opts BuildOptions) error {
 		log.Printf("Error generating RSS feed: %v", err)
 	}
 
-	if err := GenerateSitemap(opts.OutputDir, siteURL, summaries, tagSlugs(tags)); err != nil {
+	if err := GenerateSitemapWithPages(opts.OutputDir, siteURL, summaries, tagSlugs(tags), pageNames); err != nil {
 		log.Printf("Error generating sitemap: %v", err)
 	}
 
@@ -245,6 +254,7 @@ COMMANDS:
   serve         Start a local development server with live reload
   list-themes   List all available themes
   new           Create a new post with frontmatter
+  new-page      Create a new page directory with index.html and content/
   check         Check built site for broken internal links
   version       Show the kite version
   update        Update kite to the latest GitHub release

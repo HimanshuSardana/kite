@@ -6,7 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
-	"unicode"
+
+	"github.com/HimanshuSardana/kite/pkg/content"
 )
 
 func runNew(args []string) {
@@ -62,18 +63,5 @@ func runNew(args []string) {
 
 // titleFromSlug turns hello-world.md's stem into "Hello World".
 func titleFromSlug(slug string) string {
-	words := strings.FieldsFunc(slug, func(r rune) bool {
-		return r == '-' || r == '_' || r == ' '
-	})
-	for i, w := range words {
-		runes := []rune(w)
-		if len(runes) > 0 {
-			runes[0] = unicode.ToUpper(runes[0])
-			words[i] = string(runes)
-		}
-	}
-	if len(words) == 0 {
-		return "Untitled"
-	}
-	return strings.Join(words, " ")
+	return content.TitleFromSlug(slug)
 }

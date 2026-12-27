@@ -12,6 +12,7 @@ import (
 
 	"github.com/HimanshuSardana/kite/internal/build"
 	"github.com/HimanshuSardana/kite/pkg/config"
+	kitecontent "github.com/HimanshuSardana/kite/pkg/content"
 	"github.com/fsnotify/fsnotify"
 )
 
@@ -122,6 +123,25 @@ func watchAndRebuild(themeName string, includeDrafts bool) {
 		ogTemplate = cfg.OGTemplate
 	}
 	watched := []string{"content/", "themes/", "static/", "config.yaml"}
+
+	// Site pages (e.g. fieldnotes/index.html + fieldnotes/content/) are
+	// self-contained directories at the project root; watch each one and
+	// the root so newly created pages get picked up too.
+	if pages, err := kitecontent.ListPages("."); err == nil {
+		for _, pg := range pages {
+			if err := addDirRecursive(watcher, pg.Dir); err != nil {
+				log.Printf("Warning: Could not watch page %s: %v", pg.Name, err)
+			} else {
+				watched = append(watched, pg.Name+"/")
+			}
+		}
+	}
+	if err := watcher.Add("."); err != nil {
+		log.Printf("Warning: Could not watch project root: %v", err)
+	} else {
+		watched = append(watched, "./")
+	}
+
 	if _, err := os.Stat("./" + ogTemplate); err == nil {
 		if err := watcher.Add("./" + ogTemplate); err != nil {
 			log.Printf("Warning: Could not watch %s: %v", ogTemplate, err)
