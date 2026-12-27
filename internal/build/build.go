@@ -118,6 +118,7 @@ func Build(opts BuildOptions) error {
 			DateTime: dateTime,
 			Tags:     parsed.Frontmatter.Tags,
 			Topics:   parsed.Frontmatter.Topics,
+			Home:     parsed.Frontmatter.ShowOnHome(false),
 		})
 
 		outputPath, err := content.GetOutputPath(opts.ContentDir, file.Path, opts.OutputDir)
@@ -169,6 +170,15 @@ func Build(opts BuildOptions) error {
 	}
 	summaries = append(summaries, pageSummaries...)
 
+	// The home page only lists posts whose resolved home flag is true.
+	// Everything else (feeds, tags, sitemap, OG cards) still includes all posts.
+	homeSummaries := make([]content.PostSummary, 0, len(summaries))
+	for _, p := range summaries {
+		if p.Home {
+			homeSummaries = append(homeSummaries, p)
+		}
+	}
+
 	// Cards are built before RenderHomePage rewrites summary dates in place.
 	if n, err := GenerateOGImages(opts.OutputDir, ogTemplate, siteURL, ogAuthor, ogSiteTitle, summaries); err != nil {
 		log.Printf("Error generating OG images: %v", err)
@@ -179,7 +189,7 @@ func Build(opts BuildOptions) error {
 	// Collect before RenderHomePage: it reformats summary dates in place.
 	tags := CollectTags(summaries)
 
-	if err := RenderHomePage(themePath, opts.OutputDir, opts.ConfigPath, summaries); err != nil {
+	if err := RenderHomePage(themePath, opts.OutputDir, opts.ConfigPath, homeSummaries); err != nil {
 		log.Printf("Error rendering home page: %v", err)
 	}
 

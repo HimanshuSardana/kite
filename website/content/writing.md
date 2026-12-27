@@ -52,6 +52,17 @@ The template also gets `.Name`, `.Title`, `.SiteTitle`, `.AuthorName`,
 `.AuthorRole`, `.AuthorBio` and `.Year`. Page posts join the home page,
 feeds, tags, sitemap and OG cards automatically.
 
+### Home page visibility
+
+Frontmatter `home` controls whether a post appears in the home page's
+`.Posts` list:
+
+- Root `content/` posts default to `home: true`; set `home: false` to keep one
+  off the home list while still building its page, feed entry, tags, sitemap
+  entry and OG card.
+- Posts under a site page (`<page>/content/`) default to `home: false`; set
+  `home: true` to opt one into the home list.
+
 ### Topics inside a page
 
 Add `topics` to a page post's frontmatter to group it under page-scoped

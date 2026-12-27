@@ -129,6 +129,11 @@ topics: [agentic memory]
 ---
 ```
 
+Page posts are left off the home page's post list by default. Set
+`home: true` in a page post's frontmatter to feature it on the home page, or
+`home: false` on a root post to keep it off the home list (it still gets its
+own page, feed entry, tags, sitemap entry and OG card).
+
 Kite groups the page's posts into `.Topics` (`Name`, `Slug`, `Posts`, newest
 first). Link them from `index.html`:
 
