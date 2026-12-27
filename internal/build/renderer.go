@@ -23,6 +23,10 @@ type Page struct {
 	DateTime    string
 	Tags        []string
 	Topics      []string
+	// Page and PageTitle are set for posts under a site page's content/
+	// directory (e.g. "fieldnotes" and "Fieldnotes"); empty for root posts.
+	Page      string
+	PageTitle string
 }
 
 type HomePageData struct {
