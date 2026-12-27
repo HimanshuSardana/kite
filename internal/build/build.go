@@ -117,6 +117,7 @@ func Build(opts BuildOptions) error {
 			Date:     rawDate,
 			DateTime: dateTime,
 			Tags:     parsed.Frontmatter.Tags,
+			Topics:   parsed.Frontmatter.Topics,
 		})
 
 		outputPath, err := content.GetOutputPath(opts.ContentDir, file.Path, opts.OutputDir)
@@ -139,6 +140,7 @@ func Build(opts BuildOptions) error {
 			Date:        rawDate,
 			DateTime:    dateTime,
 			Tags:        parsed.Frontmatter.Tags,
+			Topics:      parsed.Frontmatter.Topics,
 		}
 		if cfg != nil {
 			page.SiteTitle = cfg.SiteTitle
@@ -158,7 +160,7 @@ func Build(opts BuildOptions) error {
 		fmt.Printf("Skipped %d draft(s) (build with --drafts to include)\n", skippedDrafts)
 	}
 
-	pageSummaries, pageNames, err := renderPages(opts, themePath, cfg)
+	pageSummaries, pageNames, topicPaths, err := renderPages(opts, themePath, cfg)
 	if err != nil {
 		log.Printf("Error rendering pages: %v", err)
 	}
@@ -195,7 +197,8 @@ func Build(opts BuildOptions) error {
 		log.Printf("Error generating RSS feed: %v", err)
 	}
 
-	if err := GenerateSitemapWithPages(opts.OutputDir, siteURL, summaries, tagSlugs(tags), pageNames); err != nil {
+	sitemapPages := append(append([]string(nil), pageNames...), topicPaths...)
+	if err := GenerateSitemapWithPages(opts.OutputDir, siteURL, summaries, tagSlugs(tags), sitemapPages); err != nil {
 		log.Printf("Error generating sitemap: %v", err)
 	}
 

@@ -106,14 +106,43 @@ and OG cards with slugs like `fieldnotes/my-note`.
 
 The page index template receives `.Name` (directory name), `.Title`
 (humanized name), `.SiteTitle`, `.AuthorName`, `.AuthorRole`, `.AuthorBio`,
-`.Year`, and `.Posts` (newest-first, each with `Title`, `Slug`, `Date`,
-`DateTime`, `Tags`). Link posts with root-absolute paths:
+`.Year`, `.Posts` (newest-first, each with `Title`, `Slug`, `Date`,
+`DateTime`, `Tags`, `Topics`), and `.Topics`. Link posts with root-absolute
+paths:
 
 ```html
 {{ range .Posts }}
 <a href="/{{ .Slug }}/">{{ .Title }}</a>
 {{ end }}
 ```
+
+#### Page topics
+
+Give a page post a `topics` list in frontmatter to file it under one or more
+page-scoped topics:
+
+```md
+---
+title: Working memory in agents
+date: 2026-12-27
+topics: [agentic memory]
+---
+```
+
+Kite groups the page's posts into `.Topics` (`Name`, `Slug`, `Posts`, newest
+first). Link them from `index.html`:
+
+```html
+{{ range .Topics }}
+<a href="/{{ $.Name }}/topic/{{ .Slug }}/">{{ .Name }} ({{ len .Posts }})</a>
+{{ end }}
+```
+
+Each topic gets its own page at `output/<page>/topic/<slug>/index.html`,
+rendered from the same `<page>/index.html` template with `.Topic` (display
+name), `.TopicSlug`, and `.Posts` narrowed to that topic and ordered newest
+first. Topic pages are added to the sitemap. Unlike `tags` (which power the
+site-wide `/tag/<slug>/` pages), `topics` are scoped to their page.
 
 ### Drafts
 

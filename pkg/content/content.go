@@ -8,10 +8,11 @@ import (
 )
 
 type Frontmatter struct {
-	Title string   `yaml:"title"`
-	Date  string   `yaml:"date"`
-	Tags  []string `yaml:"tags"`
-	Draft bool     `yaml:"draft"`
+	Title  string   `yaml:"title"`
+	Date   string   `yaml:"date"`
+	Tags   []string `yaml:"tags"`
+	Topics []string `yaml:"topics"`
+	Draft  bool     `yaml:"draft"`
 }
 
 type PostSummary struct {
@@ -20,6 +21,7 @@ type PostSummary struct {
 	Date     string
 	DateTime string
 	Tags     []string
+	Topics   []string
 }
 
 // SlugifyTag maps a display tag ("My Tag") to its URL slug ("my-tag").

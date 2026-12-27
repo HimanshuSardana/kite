@@ -45,6 +45,7 @@ output/
   <slug>/index.html
   <page>/index.html          # rendered from <page>/index.html
   <page>/<slug>/index.html   # posts from <page>/content/
+  <page>/topic/<slug>/index.html  # page-scoped topic pages
 ```
 
 Point any static file server at `output/` and you're live.

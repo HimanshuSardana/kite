@@ -22,6 +22,7 @@ type Page struct {
 	Date        string
 	DateTime    string
 	Tags        []string
+	Topics      []string
 }
 
 type HomePageData struct {
