@@ -13,6 +13,9 @@ type Frontmatter struct {
 	Tags   []string `yaml:"tags"`
 	Topics []string `yaml:"topics"`
 	Draft  bool     `yaml:"draft"`
+	// Home controls whether the post is listed on the home page. Unset means
+	// true for root content/ posts and false for site-page content/ posts.
+	Home *bool `yaml:"home"`
 }
 
 type PostSummary struct {
@@ -22,6 +25,19 @@ type PostSummary struct {
 	DateTime string
 	Tags     []string
 	Topics   []string
+	// Home is the resolved home-page listing flag (frontmatter home, with
+	// root posts defaulting true and page posts defaulting false).
+	Home bool
+}
+
+// ShowOnHome resolves the home-page listing flag for a post. Root posts are
+// listed by default; posts under a site page's content/ are not, unless
+// frontmatter explicitly sets home: true/false.
+func (f Frontmatter) ShowOnHome(pagePost bool) bool {
+	if f.Home != nil {
+		return *f.Home
+	}
+	return !pagePost
 }
 
 // SlugifyTag maps a display tag ("My Tag") to its URL slug ("my-tag").

@@ -119,6 +119,7 @@ func renderPagePosts(opts BuildOptions, pg content.SitePage, layoutTmpl *templat
 			DateTime: dateTime,
 			Tags:     parsed.Frontmatter.Tags,
 			Topics:   parsed.Frontmatter.Topics,
+			Home:     parsed.Frontmatter.ShowOnHome(true),
 		})
 
 		outputPath := filepath.Join(opts.OutputDir, pg.Name, filepath.FromSlash(relSlug), "index.html")
