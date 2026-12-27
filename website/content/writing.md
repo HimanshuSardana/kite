@@ -52,6 +52,32 @@ The template also gets `.Name`, `.Title`, `.SiteTitle`, `.AuthorName`,
 `.AuthorRole`, `.AuthorBio` and `.Year`. Page posts join the home page,
 feeds, tags, sitemap and OG cards automatically.
 
+### Topics inside a page
+
+Add `topics` to a page post's frontmatter to group it under page-scoped
+topics:
+
+```md
+---
+title: Working memory in agents
+date: 2026-12-27
+topics: [agentic memory]
+---
+```
+
+The page template gets `.Topics` (`Name`, `Slug`, `Posts`, newest first):
+
+```html
+{{ range .Topics }}
+<a href="/{{ $.Name }}/topic/{{ .Slug }}/">{{ .Name }} ({{ len .Posts }})</a>
+{{ end }}
+```
+
+Each topic renders at `/<page>/topic/<slug>/index.html` from the same
+`index.html` template, with `.Topic`, `.TopicSlug` and `.Posts` (that topic's
+posts, ordered by date). Topics are page-scoped; `tags` still drive the
+site-wide `/tag/<slug>/` pages.
+
 ## Drafts
 
 Add `draft: true` to a post's frontmatter to hide it from `kite build`

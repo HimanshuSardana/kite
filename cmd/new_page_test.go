@@ -23,7 +23,7 @@ func TestCreateNewPageScaffoldsPage(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reading index.html: %v", err)
 	}
-	for _, want := range []string{"{{ range .Posts }}", "{{ .Title }}", "{{ .Name }}"} {
+	for _, want := range []string{"{{ range .Posts }}", "{{ .Title }}", "{{ .Name }}", "{{ range .Topics }}", "{{ if .Topic }}"} {
 		if !strings.Contains(string(index), want) {
 			t.Errorf("index.html missing %q", want)
 		}

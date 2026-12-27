@@ -30,17 +30,29 @@ h1{color:var(--text);font-size:2rem;letter-spacing:-.02em;margin:0 0 .5rem}
 .posts li{display:flex;align-items:baseline;justify-content:space-between;gap:1.5rem;padding:.5rem 0;border-bottom:1px solid var(--border)}
 .posts time{flex:0 0 auto;font-size:.82rem;color:var(--muted);white-space:nowrap}
 .empty{color:var(--muted)}
+.topics{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 2rem}
+.topics a{font-size:.82rem;color:var(--muted);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:.2rem .7rem}
 footer{margin-top:3rem;font-size:.8rem;color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
-<a href="/">← {{ if .SiteTitle }}{{ .SiteTitle }}{{ else }}Home{{ end }}</a>
+{{ if .Topic }}<a href="/{{ .Name }}/">← {{ .Title }}</a>{{ else }}<a href="/">← {{ if .SiteTitle }}{{ .SiteTitle }}{{ else }}Home{{ end }}</a>{{ end }}
 <span>{{ .Name }}</span>
 </header>
+{{ if .Topic }}
+<h1>{{ .Topic }}</h1>
+<p class="lede">Notes filed under {{ .Topic }}.</p>
+{{ else }}
 <h1>{{ .Title }}</h1>
 <p class="lede">Notes filed under {{ .Name }}.</p>
+{{ if .Topics }}
+<nav class="topics">
+{{ range .Topics }}<a href="/{{ $.Name }}/topic/{{ .Slug }}/">{{ .Name }} ({{ len .Posts }})</a>{{ end }}
+</nav>
+{{ end }}
+{{ end }}
 {{ if .Posts }}
 <ul class="posts">
 {{ range .Posts }}

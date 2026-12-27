@@ -17,9 +17,16 @@ import (
 // page's content/ directory, newest first, with slugs prefixed by the page
 // name ("fieldnotes/my-note") so links like href="/{{ .Slug }}/" work from
 // anywhere.
+//
+// The same template renders page-scoped topic pages at
+// /<page>/topic/<topic-slug>/: Topic is the display name there, TopicSlug its
+// URL slug, and Posts is narrowed to that topic's posts (still newest first).
 type PageIndexData struct {
 	Name       string
 	Title      string
+	Topic      string
+	TopicSlug  string
+	Topics     []TopicInfo
 	SiteTitle  string
 	AuthorName string
 	AuthorRole string
@@ -30,41 +37,45 @@ type PageIndexData struct {
 
 // renderPages builds every page directory found at the project root:
 // posts under <page>/content/ are rendered with the theme's layout.html into
-// output/<page>/<slug>/, and <page>/index.html is rendered with a post list
-// into output/<page>/index.html. It returns the page posts (for the home
-// page, feeds, tags, sitemap and OG cards) and the page names.
-func renderPages(opts BuildOptions, themePath string, cfg *config.Config) ([]content.PostSummary, []string, error) {
+// output/<page>/<slug>/, <page>/index.html is rendered with a post list into
+// output/<page>/index.html, and each page-scoped topic gets
+// output/<page>/topic/<slug>/index.html. It returns the page posts (for the
+// home page, feeds, tags, sitemap and OG cards), page names and topic paths.
+func renderPages(opts BuildOptions, themePath string, cfg *config.Config) ([]content.PostSummary, []string, []string, error) {
 	root := filepath.Dir(opts.ContentDir)
 	pages, err := content.ListPages(root)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	if len(pages) == 0 {
-		return nil, nil, nil
+		return nil, nil, nil, nil
 	}
 
 	layoutTmpl, err := LoadTemplate(themePath, "layout.html")
 	if err != nil {
-		return nil, nil, fmt.Errorf("loading theme %q: %w", opts.ThemeName, err)
+		return nil, nil, nil, fmt.Errorf("loading theme %q: %w", opts.ThemeName, err)
 	}
 
 	var summaries []content.PostSummary
 	var pageNames []string
+	var topicPaths []string
 
 	for _, pg := range pages {
 		posts, err := renderPagePosts(opts, pg, layoutTmpl, cfg)
 		if err != nil {
-			return summaries, pageNames, fmt.Errorf("page %s: %w", pg.Name, err)
+			return summaries, pageNames, topicPaths, fmt.Errorf("page %s: %w", pg.Name, err)
 		}
 		summaries = append(summaries, posts...)
 		pageNames = append(pageNames, pg.Name)
 
-		if err := renderPageIndex(opts, pg, cfg, posts); err != nil {
-			return summaries, pageNames, fmt.Errorf("page %s: %w", pg.Name, err)
+		paths, err := renderPageIndex(opts, pg, cfg, posts)
+		if err != nil {
+			return summaries, pageNames, topicPaths, fmt.Errorf("page %s: %w", pg.Name, err)
 		}
+		topicPaths = append(topicPaths, paths...)
 	}
 
-	return summaries, pageNames, nil
+	return summaries, pageNames, topicPaths, nil
 }
 
 func renderPagePosts(opts BuildOptions, pg content.SitePage, layoutTmpl *template.Template, cfg *config.Config) ([]content.PostSummary, error) {
@@ -107,6 +118,7 @@ func renderPagePosts(opts BuildOptions, pg content.SitePage, layoutTmpl *templat
 			Date:     rawDate,
 			DateTime: dateTime,
 			Tags:     parsed.Frontmatter.Tags,
+			Topics:   parsed.Frontmatter.Topics,
 		})
 
 		outputPath := filepath.Join(opts.OutputDir, pg.Name, filepath.FromSlash(relSlug), "index.html")
@@ -119,6 +131,7 @@ func renderPagePosts(opts BuildOptions, pg content.SitePage, layoutTmpl *templat
 			Date:        rawDate,
 			DateTime:    dateTime,
 			Tags:        parsed.Frontmatter.Tags,
+			Topics:      parsed.Frontmatter.Topics,
 		}
 		if cfg != nil {
 			page.SiteTitle = cfg.SiteTitle
@@ -139,23 +152,46 @@ func renderPagePosts(opts BuildOptions, pg content.SitePage, layoutTmpl *templat
 	return summaries, nil
 }
 
-func renderPageIndex(opts BuildOptions, pg content.SitePage, cfg *config.Config, posts []content.PostSummary) error {
+func renderPageIndex(opts BuildOptions, pg content.SitePage, cfg *config.Config, posts []content.PostSummary) ([]string, error) {
 	tmpl, err := LoadTemplateFile(filepath.Join(pg.Dir, "index.html"))
 	if err != nil {
-		return err
+		return nil, err
 	}
 
-	list := append([]content.PostSummary(nil), posts...)
-	sortPostSummaries(list)
-	for i := range list {
-		list[i].Date = displayPostDate(list[i].Date)
+	topics := CollectTopics(posts)
+
+	indexData := pageIndexData(pg, cfg, topics, formatPostSummaries(posts))
+	outPath := filepath.Join(opts.OutputDir, pg.Name, "index.html")
+	if err := RenderPage(tmpl, outPath, indexData); err != nil {
+		return nil, err
+	}
+	fmt.Println("Page written to", outPath)
+
+	var topicPaths []string
+	for _, topic := range topics {
+		data := pageIndexData(pg, cfg, topics, formatPostSummaries(topic.Posts))
+		data.Topic = topic.Name
+		data.TopicSlug = topic.Slug
+
+		relPath := filepath.ToSlash(filepath.Join(pg.Name, "topic", topic.Slug))
+		topicOut := filepath.Join(opts.OutputDir, pg.Name, "topic", topic.Slug, "index.html")
+		if err := RenderPage(tmpl, topicOut, data); err != nil {
+			return topicPaths, fmt.Errorf("rendering topic %q: %w", topic.Name, err)
+		}
+		topicPaths = append(topicPaths, relPath)
+		fmt.Println("Topic page written to", topicOut)
 	}
 
+	return topicPaths, nil
+}
+
+func pageIndexData(pg content.SitePage, cfg *config.Config, topics []TopicInfo, posts []content.PostSummary) PageIndexData {
 	data := PageIndexData{
-		Name:  pg.Name,
-		Title: content.TitleFromSlug(pg.Name),
-		Year:  time.Now().Year(),
-		Posts: list,
+		Name:   pg.Name,
+		Title:  content.TitleFromSlug(pg.Name),
+		Topics: formatTopics(topics),
+		Year:   time.Now().Year(),
+		Posts:  posts,
 	}
 	if cfg != nil {
 		data.SiteTitle = cfg.SiteTitle
@@ -163,11 +199,27 @@ func renderPageIndex(opts BuildOptions, pg content.SitePage, cfg *config.Config,
 		data.AuthorRole = cfg.AuthorRole
 		data.AuthorBio = cfg.AuthorBio
 	}
+	return data
+}
 
-	outPath := filepath.Join(opts.OutputDir, pg.Name, "index.html")
-	if err := RenderPage(tmpl, outPath, data); err != nil {
-		return err
+// formatPostSummaries returns a sorted copy with dates formatted like the
+// home page (relative while fresh), leaving the caller's raw summaries intact
+// for feeds, sitemap and OG cards.
+func formatPostSummaries(posts []content.PostSummary) []content.PostSummary {
+	list := append([]content.PostSummary(nil), posts...)
+	sortPostSummaries(list)
+	for i := range list {
+		list[i].Date = displayPostDate(list[i].Date)
 	}
-	fmt.Println("Page written to", outPath)
-	return nil
+	return list
+}
+
+// formatTopics copies topics with their posts sorted and formatted the same
+// way, so templates can use len .Posts and .Date without mutating build data.
+func formatTopics(topics []TopicInfo) []TopicInfo {
+	out := make([]TopicInfo, len(topics))
+	for i, t := range topics {
+		out[i] = TopicInfo{Name: t.Name, Slug: t.Slug, Posts: formatPostSummaries(t.Posts)}
+	}
+	return out
 }
