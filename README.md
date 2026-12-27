@@ -79,6 +79,42 @@ Visit `http://localhost:8000` to see your site.
 Anything in `static/` is copied as-is to `output/` on every build
 (favicons, images, `robots.txt`, extra CSS). `kite serve` watches it too.
 
+### Site Pages
+
+A page is a self-contained section at the project root with its own post
+list. Scaffold one:
+
+```bash
+kite new-page fieldnotes
+```
+
+This creates:
+
+```
+fieldnotes/
+  index.html      # Go html/template that lists the page's posts
+  content/
+    hello.md      # starter post — add more .md files here
+```
+
+Add posts under `<page>/content/` with `kite new <page>/content/my-note.md`
+(or just write the Markdown file). On `kite build`, each post is rendered
+with the theme's `layout.html` at `output/<page>/<slug>/index.html`,
+and `output/<page>/index.html` is rendered from the page's `index.html`
+template. Page posts also flow into the home page, RSS feed, tags, sitemap
+and OG cards with slugs like `fieldnotes/my-note`.
+
+The page index template receives `.Name` (directory name), `.Title`
+(humanized name), `.SiteTitle`, `.AuthorName`, `.AuthorRole`, `.AuthorBio`,
+`.Year`, and `.Posts` (newest-first, each with `Title`, `Slug`, `Date`,
+`DateTime`, `Tags`). Link posts with root-absolute paths:
+
+```html
+{{ range .Posts }}
+<a href="/{{ .Slug }}/">{{ .Title }}</a>
+{{ end }}
+```
+
 ### Drafts
 
 `draft: true` in frontmatter hides a post from normal builds.
@@ -156,6 +192,7 @@ tags):
 |---------|-------------|
 | `kite init` | Initialize a new blog project |
 | `kite new hello.md` | Create a post with stamped frontmatter (`--draft` starts it as a draft) |
+| `kite new-page fieldnotes` | Create a page directory with `index.html` and `content/` for its posts |
 | `kite build` | Build the static site |
 | `kite build <theme>` | Build with a specific theme |
 | `kite serve` | Start local development server |

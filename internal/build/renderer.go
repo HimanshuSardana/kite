@@ -34,7 +34,7 @@ type HomePageData struct {
 	Posts        []content.PostSummary
 }
 
-func RenderPage(tmpl *template.Template, outputPath string, data Page) error {
+func RenderPage(tmpl *template.Template, outputPath string, data any) error {
 	if err := os.MkdirAll(filepath.Dir(outputPath), 0o755); err != nil {
 		return fmt.Errorf("creating directories: %w", err)
 	}
@@ -53,9 +53,15 @@ func RenderPage(tmpl *template.Template, outputPath string, data Page) error {
 }
 
 func LoadTemplate(themePath, templateFile string) (*template.Template, error) {
-	tmpl, err := template.New(templateFile).Funcs(template.FuncMap{
+	return LoadTemplateFile(filepath.Join(themePath, templateFile))
+}
+
+// LoadTemplateFile parses one Go html/template from an explicit path (theme
+// templates and page index.html files share the same helpers).
+func LoadTemplateFile(path string) (*template.Template, error) {
+	tmpl, err := template.New(filepath.Base(path)).Funcs(template.FuncMap{
 		"tagSlug": content.SlugifyTag,
-	}).ParseFiles(filepath.Join(themePath, templateFile))
+	}).ParseFiles(path)
 	if err != nil {
 		return nil, fmt.Errorf("parsing template: %w", err)
 	}

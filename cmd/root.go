@@ -34,6 +34,8 @@ func Execute() {
 		runInit(args)
 	case "new":
 		runNew(args)
+	case "new-page":
+		runNewPage(args)
 	case "check":
 		runCheck(args)
 	default:
@@ -68,6 +70,7 @@ COMMANDS:
   list-themes   List all available themes
   init          Initialize a new blog project
   new           Create a new post with frontmatter
+  new-page      Create a new page directory with index.html and content/
   check         Check built site for broken internal links
   version       Show the kite version
   update        Update kite to the latest GitHub release
@@ -83,6 +86,7 @@ EXAMPLES:
   kite list-themes
   kite init
   kite new hello-world.md
+  kite new-page fieldnotes
   kite check
   kite version
   kite update
